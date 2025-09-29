@@ -87,15 +87,64 @@
 
 ---
 
-## 2. **Luồng hệ thống**
+## 2. **Luồng hoạt động hệ thống**
 
-- **Cào dữ liệu từ Lazada bằng Selenium** và lưu vào bảng `data_products`.
-- **Trích xuất đặc trưng ngữ nghĩa** (PhoBERT/LLM) và lưu embedding vào MongoDB.
-- **Sinh bảng hành vi user (`user_action`)**: các thao tác như view, add_to_cart, purchase, rating.
-- **Lưu lịch sử chat (`chatbot_history`)** khi user tương tác với chatbot.
-- **Sinh profile người dùng (`user_profile`)**: vector embedding, ngành hàng đã từng tương tác.
-- **Xây dựng hệ thống đề xuất dựa trên content-based và user-profile filtering.**
-- **API Flask** cung cấp các endpoint thao tác sản phẩm, hành vi và chat.
+1. **Cào dữ liệu sản phẩm Lazada bằng Selenium**
+   - **Lý do chọn Selenium:** Lazada là website chạy bằng JavaScript, nếu dùng BeautifulSoup thì chỉ lấy được HTML tĩnh, không lấy được dữ liệu động (data từ JS). Selenium sử dụng webdriver như một user thật, đợi trang web render xong mới lấy được data đầy đủ.
+   - **Các feature cào:** Tên sản phẩm, mô tả, giá, rating, lượt rating, link ảnh.
+   - **Kết quả:** Lưu dữ liệu thô ra file CSV.
+
+2. **Trích xuất đặc trưng ngữ nghĩa bằng LLM (Gemini-1.5-Flash/PhoBERT)**
+   - Sử dụng LLM để trích xuất các đặc trưng: tên sản phẩm, mô tả, giá, thương hiệu, loại sản phẩm, rating, lượt rating, link sản phẩm, link ảnh.
+   - Lưu kết quả vào **bảng data sản phẩm** (file CSV).
+
+3. **Sinh bảng hành vi user (user_behavior)**
+   - Ghép user với sản phẩm dựa trên Id.
+   - Sinh hành động random: view, add_to_cart, purchase, rating.
+   - Quy tắc: Nếu user đã rating thì chắc chắn đã thực hiện lần lượt các bước: view → add_to_cart → purchase → rating.
+   - Lưu vào **file CSV hành vi user**.
+
+4. **Xử lý feature engineering**
+   - Đọc file data sản phẩm đã cào.
+   - Xử lý cột tên sản phẩm và mô tả bằng PhoBERT để chuyển thành vector embedding (768 chiều).
+   - Chuẩn hóa giá bằng minmaxscaler, phân khúc giá: 0-100k (cực thấp), 100-500k (thấp), 500k-2tr (trung bình), >2tr (cao).
+   - Tính weighted rating bằng công thức: `weighted_rating = v/(v+m) * R + m/(v+m) * C`
+   - One-hot category cho các loại sản phẩm.
+
+5. **Sinh bảng user_profile**
+   - Tính vector embedding của user dựa trên hành động với sản phẩm:
+     - Sản phẩm A có embedding, nếu user có hành động view thì nhân trọng số view với embedding sản phẩm, cộng dồn cho các sản phẩm từng tương tác, chia cho tổng số thao tác của user.
+   - Lưu lại các loại sản phẩm mà user từng tương tác.
+   - Lưu ra file CSV.
+
+6. **Đẩy dữ liệu đã xử lý xuống MongoDB (NoSQL)**
+   - Lưu toàn bộ bảng sản phẩm, user_profile, user_action, chatbot_history, v.v.
+
+7. **Hệ thống đề xuất**
+   - Sử dụng content-based filtering và user-profile filtering.
+
+8. **API Flask (REST API)**
+   - Cung cấp các endpoint RESTful:
+     - (GET) `/` → login.html
+     - (POST) `/do_login` → xác thực user
+     - (GET) `/recommend_search_page` → giao diện tìm kiếm
+     - (GET) `/recommend_search` → tìm kiếm sản phẩm cho user
+     - (GET) `/product/<product_id>` → trang chi tiết sản phẩm
+     - (GET) `/top_products` → trả về top sản phẩm
+     - (GET) `/chatbot_ui` → giao diện chat
+     - (POST) `/chatbot` → trả về câu trả lời của chatbot
+     - (POST) `/view_product` → log hành vi xem sản phẩm, update user vector
+     - (POST) `/add_to_cart` → log hành vi add_to_cart, update user vector
+     - (POST) `/buy_now` → log hành vi mua hàng, update user vector
+     - (POST) `/rate_product` → log hành vi rating, update user vector
+
+9. **Chatbot (RAG)**
+   - Tích hợp cơ chế Retrieval-Augmented Generation: Khi có keyword đặc biệt, chatbot sẽ xử lý logic theo RAG.
+
+---
+
+**Tóm tắt:**  
+Luồng hoạt động: Cào dữ liệu → Xử lý đặc trưng → Sinh hành vi user → Feature engineering → Sinh user profile → Lưu xuống database → Đề xuất & API Flask → Chatbot RAG.
 
 ---
 
