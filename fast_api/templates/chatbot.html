@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chatbot tư vấn sản phẩm</title>
+    <style>
+        #chatbox {
+            width: 400px;
+            height: 500px;
+            border: 1px solid #ccc;
+            padding: 10px;
+            overflow-y: scroll;
+            margin: 0 auto;
+            background: #fafafa;
+        }
+        .chat-msg { margin-bottom: 10px; }
+        .user { color: blue; font-weight: bold; }
+        .bot { color: green; font-weight: bold; }
+        #input-area { width: 400px; margin: 0 auto; display: flex; margin-top: 10px; }
+        #msg-input { flex: 1; }
+        button { margin-left: 5px; }
+    </style>
+</head>
+<body>
+    <h2 style="text-align:center;">Chatbot tư vấn sản phẩm</h2>
+    <div id="chatbox"></div>
+    <div id="input-area">
+        <input type="text" id="msg-input" placeholder="Nhập tin nhắn..." />
+        <button onclick="sendMsg()">Gửi</button>
+    </div>
+    <script>
+        const user_id = "{{ user_id }}"; // truyền từ Flask
+        function appendMsg(text, sender) {
+            const chatbox = document.getElementById('chatbox');
+            let div = document.createElement('div');
+            div.className = 'chat-msg ' + sender;
+            div.textContent = sender === 'user' ? 'Bạn: ' + text : 'Bot: ' + text;
+            chatbox.appendChild(div);
+            chatbox.scrollTop = chatbox.scrollHeight;
+        }
+
+        function sendMsg() {
+            let input = document.getElementById('msg-input');
+            let msg = input.value.trim();
+            if (!msg) return;
+            appendMsg(msg, 'user');
+            input.value = '';
+            fetch('/chatbot', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({user_id: user_id, message: msg})
+            })
+            .then(res => res.json())
+            .then(data => {
+                appendMsg(data.bot_reply, 'bot');
+            })
+            .catch(err => {
+                appendMsg('Lỗi hệ thống!', 'bot');
+            });
+        }
+    </script>
+</body>
+</html>

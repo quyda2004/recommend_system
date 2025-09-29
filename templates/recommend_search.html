@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Recommend + Search Demo</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <style>
+        body { padding: 2rem; }
+        .result-table { margin-top: 1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mb-4">🔍 Recommend & Search</h1>
+        <form id="recommendSearchForm" class="mb-3">
+            <div class="mb-3">
+                <label for="user_id" class="form-label">User ID:</label>
+                <input type="text" id="user_id" class="form-control" required>
+            </div>
+            <div class="mb-3">
+                <label for="query" class="form-label">Search Query (optional):</label>
+                <input type="text" id="query" class="form-control" placeholder="Leave empty to get recommendations">
+            </div>
+            <div class="mb-3">
+                <label for="top_n" class="form-label">Top N:</label>
+                <input type="number" id="top_n" class="form-control" value="5" min="1" max="20">
+            </div>
+            <button type="submit" class="btn btn-success">Go</button>
+        </form>
+        <div id="results"></div>
+    </div>
+    <script>
+        document.getElementById("recommendSearchForm").onsubmit = async function(e) {
+            e.preventDefault();
+            let user_id = document.getElementById("user_id").value.trim();
+            let query = document.getElementById("query").value.trim();
+            let top_n = document.getElementById("top_n").value;
+            if (!user_id) return;
+
+            let api_url = `/recommend_search?user_id=${encodeURIComponent(user_id)}&query=${encodeURIComponent(query)}&top_n=${top_n}`;
+            let res;
+            try {
+                res = await fetch(api_url);
+                if (!res.ok) throw new Error("API error");
+                let data = await res.json();
+                showResults(data);
+            } catch (err) {
+                document.getElementById("results").innerHTML = "<div class='alert alert-danger'>Error: " + err.message + "</div>";
+            }
+        };
+
+        function showResults(data) {
+            if (data.length === 0) {
+                document.getElementById("results").innerHTML = "<div class='alert alert-warning'>No results found.</div>";
+                return;
+            }
+            let html = `<table class="table table-bordered result-table">
+                <thead>
+                    <tr>
+                        <th>Product ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                    </tr>
+                </thead>
+                <tbody>`;
+            for (let item of data) {
+                html += `<tr>
+                    <td>${item.product_id}</td>
+                    <td>${item.name}</td>
+                    <td>${item.category}</td>
+                    <td>${item.price}</td>
+                </tr>`;
+            }
+            html += "</tbody></table>";
+            document.getElementById("results").innerHTML = html;
+        }
+    </script>
+</body>
+</html>

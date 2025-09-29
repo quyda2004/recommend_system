@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recommend Search Frontend</title>
+    <meta charset="utf-8">
+</head>
+<body>
+    <h2>Recommend Engine Demo</h2>
+    <form id="queryForm">
+        <label for="user_id">User ID:</label>
+        <input type="text" id="user_id" name="user_id" required>
+        <br>
+        <label for="top_n">Top N:</label>
+        <input type="number" id="top_n" name="top_n" value="5" min="1" max="20">
+        <br>
+        <label for="keyword">Keyword (optional):</label>
+        <input type="text" id="keyword" name="keyword">
+        <br>
+        <button type="submit">Get Recommendation</button>
+    </form>
+    <hr>
+    <h3>Results:</h3>
+    <pre id="result"></pre>
+
+    <script>
+        document.getElementById("queryForm").onsubmit = async function(e) {
+            e.preventDefault();
+            let user_id = document.getElementById("user_id").value;
+            let top_n = document.getElementById("top_n").value;
+            let keyword = document.getElementById("keyword").value.trim();
+
+            // Biến đổi câu query nếu cần (ví dụ: nối từ khoá vào user_id nếu có)
+            // Có thể customize logic này tuỳ bài toán
+            let api_url = `http://127.0.0.1:5000/recommend?user_id=${encodeURIComponent(user_id)}&top_n=${top_n}`;
+            if (keyword) {
+                // Nếu backend hỗ trợ filter theo keyword, truyền thêm param
+                api_url += `&keyword=${encodeURIComponent(keyword)}`;
+            }
+
+            let res = await fetch(api_url);
+            let data = await res.json();
+
+            // Hiển thị kết quả
+            document.getElementById("result").textContent = JSON.stringify(data, null, 2);
+        }
+    </script>
+</body>
+</html>

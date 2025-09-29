@@ -1,0 +1,26 @@
+product_id,product_name,product_description,count_purchase,rating,price,category
+P001,Son Dưỡng,Son dưỡng môi chứa vitamin E và dầu thiên nhiên giúp giữ ẩm và làm mềm môi.,7,4.6,465838,dưỡng môi
+P002,Kem Dưỡng Ẩm,Kem dưỡng ẩm với chiết xuất từ thiên nhiên giúp cấp nước và bảo vệ làn da.,11,4.6,832180,dưỡng ẩm
+P003,Mặt Nạ Đất Sét,Mặt nạ đất sét với khoáng chất tự nhiên giúp hút dầu và làm sạch sâu lỗ chân lông.,7,3.9,621430,trị mụn
+P004,Sữa Rửa Mặt,Sữa rửa mặt dịu nhẹ với công thức làm sạch sâu và giữ độ ẩm tự nhiên cho da.,11,3.9,275203,làm sạch
+P005,Kem Chống Nắng,"Kem chống nắng SPF50 bảo vệ da khỏi tia UVA/UVB, ngăn ngừa sạm da.",8,4.4,429365,chống nắng
+P006,Toner Hoa Hồng,Nước hoa hồng cân bằng độ pH và se khít lỗ chân lông.,2,4.4,427069,cân bằng da
+P007,Serum Vitamin C,Serum vitamin C làm sáng da và mờ thâm nám hiệu quả.,6,3.0,203355,dưỡng sáng
+P008,Serum Hyaluronic,Serum cấp nước với Hyaluronic Acid giữ ẩm sâu cho da.,1,3.6,521909,dưỡng ẩm
+P009,Tinh Chất Trà Xanh,Tinh chất trà xanh chống oxy hóa và giảm mụn.,12,3.0,600186,trị mụn
+P010,Mặt Nạ Giấy,"Mặt nạ giấy dưỡng ẩm tức thì, cấp nước cho da khô.",10,3.1,627035,dưỡng ẩm
+P011,Son Thỏi,"Son thỏi lì màu sắc tự nhiên, lâu trôi.",16,3.5,229981,trang điểm
+P012,Phấn Nước Cushion,"Phấn nước che phủ tự nhiên, kiềm dầu và chống nắng.",15,4.2,691723,trang điểm
+P013,Kem Dưỡng Trắng,"Kem dưỡng trắng da với niacinamide, làm đều màu da.",3,4.7,665894,dưỡng sáng
+P014,Tẩy Tế Bào Chết,"Gel tẩy tế bào chết dịu nhẹ, loại bỏ da chết mà không gây khô.",9,3.1,765987,làm sạch
+P015,Kem Mắt,Kem dưỡng mắt làm mờ quầng thâm và nếp nhăn.,14,4.6,831912,chăm sóc mắt
+P016,Serum Retinol,"Serum retinol giảm nếp nhăn, kích thích tái tạo da.",2,4.4,778843,chống lão hóa
+P017,Tinh Dầu Bưởi,Tinh dầu bưởi dưỡng tóc chắc khỏe và giảm gãy rụng.,7,4.2,206530,chăm sóc tóc
+P018,Dầu Tẩy Trang,Dầu tẩy trang hòa tan lớp trang điểm và bụi bẩn hiệu quả.,14,3.8,560337,làm sạch
+P019,Xịt Khoáng,Xịt khoáng cấp ẩm và làm dịu da ngay tức thì.,8,4.5,559773,dưỡng ẩm
+P020,Kem Dưỡng Ban Đêm,"Kem dưỡng ban đêm tái tạo da khi ngủ, giảm căng thẳng.",6,3.4,415139,dưỡng da
+P021,Serum Niacinamide,Serum niacinamide kiểm soát dầu và thu nhỏ lỗ chân lông.,18,4.6,296769,trị mụn
+P022,Sữa Tắm Dưỡng Ẩm,"Sữa tắm dịu nhẹ với chiết xuất thiên nhiên, dưỡng ẩm cho da.",10,4.8,635822,dưỡng thể
+P023,Kem Tay,"Kem dưỡng da tay chống khô nứt, giữ da mềm mại.",8,4.1,453531,dưỡng thể
+P024,Son Tint,"Son tint lâu trôi, màu sắc tự nhiên, không khô môi.",8,4.7,124300,trang điểm
+P025,Phấn Má Hồng,Phấn má hồng tự nhiên giúp gương mặt tươi tắn.,18,4.1,448951,trang điểm

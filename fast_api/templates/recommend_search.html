@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Đề xuất & Tìm kiếm sản phẩm</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {background: #f5f5f5;}
+        .header-bar {background: linear-gradient(90deg, #ff5f17 0%, #ffb347 100%);color: #fff;padding: 1.2rem 0 0.7rem 0;box-shadow: 0 4px 20px rgba(255,95,23,0.07);margin-bottom: 2rem;}
+        .header-logo {font-size: 2rem;font-weight: bold;letter-spacing: 1px;}
+        .user-id-info {position: absolute;right: 2rem;top: 1rem;}
+        .search-form {max-width: 600px;margin: 0 auto;margin-bottom: 1.5rem;}
+        .product-grid {display: grid;grid-template-columns: repeat(auto-fit,minmax(220px,1fr));gap: 1.5rem;}
+        .card-product {background: #fff;border-radius: 16px;box-shadow: 0 2px 16px rgba(0,0,0,0.07);padding: 1rem;transition: transform 0.18s, box-shadow 0.18s;display: flex;flex-direction: column;align-items: center;cursor:pointer;}
+        .card-product:hover {transform: translateY(-6px) scale(1.03);box-shadow: 0 6px 24px rgba(255,95,23,0.14);}
+        .product-img {width: 110px;height: 110px;object-fit: cover;border-radius: 12px;margin-bottom: 0.7rem;background: #eee;}
+        .product-title {font-weight: 500;font-size: 1.1rem;margin-bottom: 0.2rem;text-align: center;}
+        .product-category {font-size: 0.95rem;color: #ff5f17;font-weight: 500;margin-bottom: 0.3rem;}
+        .product-price {font-size: 1.1rem;color: #27ae60;font-weight: 600;margin-bottom: 0.3rem;}
+        .btn-shop {background: linear-gradient(90deg,#ff5f17 0%, #ffb347 100%);color: #fff;border-radius: 20px;font-weight: bold;padding: 0.4rem 1.2rem;border: none;transition: background 0.15s;margin-top: 0.5rem;}
+        .btn-shop:hover {background: linear-gradient(90deg,#ffb347 0%, #ff5f17 100%);color: #fff;}
+        @media (max-width: 600px) {.header-bar { font-size: 1.1rem;}.search-form { max-width: 100%; }.product-title { font-size: 1rem;}.card-product {padding:0.7rem;}.product-img {width:80px;height:80px;}.user-id-info {position:static;margin-top:0.5rem;}}
+        /* Chatbot styles */
+        #chatbot-container {position:fixed;right:24px;bottom:24px;z-index:20;}
+        #chatbot-box {display:none; width:350px; height:480px; background:#fff; border-radius:12px; box-shadow:0 6px 32px rgba(0,0,0,0.17); flex-direction:column; overflow:hidden;}
+        #chatbot-chat {flex:1;overflow-y:auto;padding:12px;background:#fafafa;height:340px;}
+    </style>
+</head>
+<body>
+    <div class="header-bar position-relative">
+        <div class="container d-flex align-items-center">
+            <div class="header-logo"><i class="fa-solid fa-shop"></i> Shop AI</div>
+            <div class="user-id-info">
+                <span class="badge bg-light text-dark px-3 py-2 fs-6"><i class="fa-solid fa-user"></i> {{ user_id }}</span>
+                <a href="/" class="btn btn-outline-light btn-sm ms-2">Đăng xuất</a>
+            </div>
+        </div>
+        <form id="recommendSearchForm" class="search-form mt-4">
+            <div class="input-group">
+                <input type="text" id="query" class="form-control" placeholder="Tìm sản phẩm, từ khoá...">
+                <input type="number" id="top_n" class="form-control" value="10" min="1" max="20" style="max-width:90px;">
+                <button type="submit" class="btn btn-shop"><i class="fa fa-search"></i> Tìm kiếm / Đề xuất</button>
+            </div>
+        </form>
+    </div>
+    <div class="container">
+        <div class="d-flex justify-content-center">
+            <div class="spinner-border text-warning" id="loadingSpinner" role="status" style="display:none;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+        <div id="results" class="mt-2"></div>
+    </div>
+    <!-- CHATBOT KHUNG THÊM -->
+    <div id="chatbot-container">
+        <button id="open-chatbot" class="btn btn-warning btn-lg" style="border-radius:50%;box-shadow:0 2px 16px rgba(255,95,23,0.12);">
+            <i class="fa-solid fa-robot"></i>
+        </button>
+        <div id="chatbot-box">
+            <div style="background:linear-gradient(90deg,#ff5f17 0%, #ffb347 100%);color:#fff;padding:12px 0;text-align:center;font-weight:bold;">
+                <i class="fa-solid fa-comments"></i> Chatbot tư vấn AI
+                <button type="button" onclick="closeChatbot()" style="float:right;margin-right:12px;background:none;border:none;color:#fff;font-size:1.2em;cursor:pointer;">×</button>
+            </div>
+            <div id="chatbot-chat"></div>
+            <div style="padding:10px;border-top:1px solid #eee;display:flex;">
+                <input type="text" id="chatbot-input" class="form-control" placeholder="Nhập tin nhắn..." style="flex:1;">
+                <button onclick="sendChatbotMsg()" class="btn btn-warning" style="margin-left:6px;">Gửi</button>
+            </div>
+        </div>
+    </div>
+    <!-- END CHATBOT KHUNG -->
+    <script>
+        const user_id = "{{ user_id }}";
+        const spinner = document.getElementById("loadingSpinner");
+
+        function renderCards(products, title="") {
+            if (!products || products.length === 0) {
+                return "<p style='grid-column:1/-1;text-align:center;color:#999;font-size:1.07em'>Không có sản phẩm nổi bật.</p>";
+            }
+            let html = "";
+            if (title) html += `<h4 style="color:#ff9800;margin-bottom:12px;font-size:1.15em;">${title}</h4>`;
+            html += `<div class="product-grid">`;
+            html += products.map(product => `
+                <div class="card-product" onclick="window.location='/product/${product._id}'">
+                    <img class="product-img" src="${product.link_images || '/static/default.jpg'}" alt="Ảnh sản phẩm" onerror="this.onerror=null;this.src='/static/default.jpg';">
+                    <div class="product-title">${product.product_name || product.text || "(Không tên)"}</div>
+                    <div class="product-category"><i class="fa fa-tags"></i> ${product.category || product.category_list || ""}</div>
+                    <div class="product-price">${product.price ? product.price + "₫" : ""}</div>
+                    <button class="btn btn-shop"><i class="fa-regular fa-heart"></i> Yêu thích</button>
+                </div>
+            `).join("");
+            html += "</div>";
+            return html;
+        }
+
+        window.onload = async function() {
+            spinner.style.display = 'inline-block';
+            let res = await fetch('/top_products');
+            let data = await res.json();
+            document.getElementById("results").innerHTML = renderCards(data, "Sản phẩm nổi bật");
+            spinner.style.display = 'none';
+        }
+
+        document.getElementById("recommendSearchForm").onsubmit = async function(e) {
+            e.preventDefault();
+            let query = document.getElementById("query").value.trim();
+            let top_n = document.getElementById("top_n").value;
+            let api_url = `/recommend_search?user_id=${encodeURIComponent(user_id)}&query=${encodeURIComponent(query)}&top_n=${top_n}`;
+            spinner.style.display = 'inline-block';
+            document.getElementById("results").innerHTML = "";
+            let res;
+            try {
+                res = await fetch(api_url);
+                if (!res.ok) throw new Error("API error");
+                let data = await res.json();
+                document.getElementById("results").innerHTML = renderCards(data, "Kết quả tìm kiếm/đề xuất");
+            } catch (err) {
+                document.getElementById("results").innerHTML = "<div class='alert alert-danger mt-3'>Lỗi: " + err.message + "</div>";
+            }
+            spinner.style.display = 'none';
+        };
+
+        // BỔ SUNG CHATBOT
+        function openChatbot() {
+            document.getElementById("chatbot-box").style.display = "flex";
+            document.getElementById("open-chatbot").style.display = "none";
+            setTimeout(()=>document.getElementById("chatbot-input").focus(), 200);
+        }
+        function closeChatbot() {
+            document.getElementById("chatbot-box").style.display = "none";
+            document.getElementById("open-chatbot").style.display = "inline-block";
+        }
+        document.getElementById("open-chatbot").onclick = openChatbot;
+
+        function appendChatbotMsg(text, sender) {
+            let chat = document.getElementById("chatbot-chat");
+            let div = document.createElement("div");
+            div.style.marginBottom = "8px";
+            div.innerHTML = sender === "user"
+                ? `<b style="color:#007bff">Bạn:</b> ${text}`
+                : `<b style="color:#27ae60">Bot:</b> ${text}`;
+            chat.appendChild(div);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function sendChatbotMsg() {
+            let input = document.getElementById("chatbot-input");
+            let msg = input.value.trim();
+            if (!msg) return;
+            appendChatbotMsg(msg, "user");
+            input.value = "";
+            fetch('/chatbot', {
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({user_id: user_id, message: msg})
+            })
+            .then(res=>res.json())
+            .then(data=>{
+                appendChatbotMsg(data.bot_reply, "bot");
+            })
+            .catch(()=>{
+                appendChatbotMsg("Lỗi hệ thống!", "bot");
+            });
+        }
+        document.getElementById("chatbot-input").addEventListener("keypress", function(e) {
+            if (e.key === "Enter") sendChatbotMsg();
+        });
+        // END BỔ SUNG CHATBOT
+    </script>
+</body>
+</html>

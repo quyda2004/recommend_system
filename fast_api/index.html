@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recommend Search Frontend</title>
+    <meta charset="utf-8">
+    <style>
+        .card-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+        .product-card {
+            width: 220px;
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+            padding: 18px 18px 12px 18px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .product-card img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 12px;
+            background: #f4f4f4;
+            margin-bottom: 10px;
+        }
+        .product-name {
+            font-weight: bold;
+            font-size: 1.05em;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        .category {
+            color: orange;
+            margin-bottom: 8px;
+        }
+        .price {
+            color: green;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        .favorite-btn {
+            background: linear-gradient(90deg, #ff9800, #ff5722);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 22px;
+            font-size: 1em;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h2>Recommend Engine Demo</h2>
+    <form id="queryForm">
+        <label for="user_id">User ID:</label>
+        <input type="text" id="user_id" name="user_id" required>
+        <br>
+        <label for="top_n">Top N:</label>
+        <input type="number" id="top_n" name="top_n" value="5" min="1" max="20">
+        <br>
+        <label for="keyword">Keyword (optional):</label>
+        <input type="text" id="keyword" name="keyword">
+        <br>
+        <button type="submit">Get Recommendation</button>
+    </form>
+    <hr>
+    <h3>Results:</h3>
+    <div id="result" class="card-container"></div>
+
+    <script>
+        function renderCards(products) {
+            if (!products || products.length === 0) {
+                return "<p>Không có sản phẩm nào được đề xuất.</p>";
+            }
+            return products.map(product => `
+                <div class="product-card">
+                    <img src="${product.link_images || '/static/default.jpg'}" alt="Ảnh sản phẩm" onerror="this.onerror=null;this.src='/static/default.jpg';">
+                    <div class="product-name">${product.product_name || product.text || "Tên sản phẩm"}</div>
+                    <div class="category">${product.category || product.category_list || ""}</div>
+                    <div class="price">${product.price ? product.price + "₫" : ""}</div>
+                    <button class="favorite-btn">❤ Yêu thích</button>
+                </div>
+            `).join("");
+        }
+
+        document.getElementById("queryForm").onsubmit = async function(e) {
+            e.preventDefault();
+            let user_id = document.getElementById("user_id").value;
+            let top_n = document.getElementById("top_n").value;
+            let keyword = document.getElementById("keyword").value.trim();
+
+            let api_url = `http://127.0.0.1:5000/recommend_search?user_id=${encodeURIComponent(user_id)}&top_n=${top_n}`;
+            if (keyword) {
+                api_url += `&query=${encodeURIComponent(keyword)}`;
+            }
+
+            let res = await fetch(api_url);
+            let data = await res.json();
+
+            document.getElementById("result").innerHTML = renderCards(data);
+        }
+    </script>
+</body>
+</html>
